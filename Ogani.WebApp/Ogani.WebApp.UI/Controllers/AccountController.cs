@@ -20,7 +20,7 @@ namespace Ogani.WebApp.UI.Controllers
             _authService = authService;
         }
 
-        [HttpGet, AllowAnonymous]
+        [HttpGet]
         public IActionResult Register(string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
@@ -28,7 +28,6 @@ namespace Ogani.WebApp.UI.Controllers
         }
 
         [HttpPost]
-        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterVM model, string? returnUrl = null)
         {
@@ -63,7 +62,7 @@ namespace Ogani.WebApp.UI.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        [HttpGet, AllowAnonymous]
+        [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
@@ -71,7 +70,6 @@ namespace Ogani.WebApp.UI.Controllers
         }
 
         [HttpPost]
-        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginVM model, string? returnUrl = null)
         {
@@ -207,7 +205,7 @@ namespace Ogani.WebApp.UI.Controllers
             return RedirectToAction(nameof(Profile));
         }
 
-        [HttpGet, AllowAnonymous]
+        [HttpGet]
         public IActionResult ForgotPassword(string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
@@ -215,7 +213,6 @@ namespace Ogani.WebApp.UI.Controllers
         }
 
         [HttpPost]
-        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordDTO dto, string? returnUrl = null)
         {
@@ -242,7 +239,7 @@ namespace Ogani.WebApp.UI.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        [HttpGet, AllowAnonymous]
+        [HttpGet]
         public IActionResult ResetPassword(string userId, string token)
         {
             if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
@@ -255,7 +252,6 @@ namespace Ogani.WebApp.UI.Controllers
         }
 
         [HttpPost]
-        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword(ResetPasswordVM model)
         {
@@ -304,7 +300,7 @@ namespace Ogani.WebApp.UI.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        [HttpGet, AllowAnonymous]
+        [HttpGet]
         public async Task<IActionResult> ConfirmEmail(string userId, string token)
         {
             try

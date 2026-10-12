@@ -23,7 +23,6 @@ public class AuthsController : ControllerBase
     }
 
     [HttpPost("register")]
-    [AllowAnonymous]
     public async Task<IActionResult> Register([FromBody] RegisterDTO dto)
     {
         try
@@ -47,7 +46,6 @@ public class AuthsController : ControllerBase
     }
 
     [HttpPost("login")]
-    [AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginDTO dto)
     {
         try
@@ -138,7 +136,6 @@ public class AuthsController : ControllerBase
     }
 
     [HttpPost("forgot-password")]
-    [AllowAnonymous]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDTO dto)
     {
         try
@@ -155,7 +152,6 @@ public class AuthsController : ControllerBase
     }
 
     [HttpPost("reset-password")]
-    [AllowAnonymous]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDTO dto)
     {
         try
@@ -183,7 +179,6 @@ public class AuthsController : ControllerBase
     }
 
     [HttpGet("confirm-email")]
-    [AllowAnonymous]
     public async Task<IActionResult> ConfirmEmail([FromQuery] string userId, [FromQuery] string token)
     {
         if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Ogani.WebApp.Business.Services.Interfaces;
 using Ogani.WebApp.UI.Models.Home;
@@ -15,6 +16,7 @@ namespace Ogani.WebApp.UI.Controllers
             _productService = productService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             HomeVM model = new()

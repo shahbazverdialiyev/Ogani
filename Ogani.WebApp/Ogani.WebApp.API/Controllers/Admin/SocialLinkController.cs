@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Ogani.WebApp.Business.Services.Interfaces;
 using Ogani.WebApp.DTOs.SocialLinkDTO;
 
@@ -6,6 +7,7 @@ namespace Ogani.WebApp.API.Controllers.Admin
 {
     [ApiController]
     [Route("api/admin/[controller]")]
+    [Authorize(Roles = "Admin")]
     public class SocialLinksController : ControllerBase
     {
         private readonly ISocialLinkService _socialLinkService;

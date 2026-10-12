@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Ogani.WebApp.Business.Services.Interfaces;
 
 namespace Ogani.WebApp.UI.Controllers
@@ -12,6 +13,7 @@ namespace Ogani.WebApp.UI.Controllers
             _contactService = contactService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index() => View(await _contactService.GetContactsForUIAsync());
     }
 }

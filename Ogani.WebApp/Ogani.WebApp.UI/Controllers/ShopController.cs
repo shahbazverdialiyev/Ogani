@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Ogani.WebApp.Business.Services.Interfaces;
 using Ogani.WebApp.DTOs.Client;
 using Ogani.WebApp.DTOs.Client.ProductDTO;
@@ -19,6 +20,7 @@ namespace Ogani.WebApp.UI.Controllers
             _productService = productService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index([FromQuery] ProductFilterDTO filter)
         {
 
@@ -56,6 +58,7 @@ namespace Ogani.WebApp.UI.Controllers
             return PartialView("_ProductListPartial", result);
         }
 
+        [HttpGet]
         public async Task<IActionResult> Details(int id) => View(await _productService.GetProductDetailAsync(id));
     }
 }
