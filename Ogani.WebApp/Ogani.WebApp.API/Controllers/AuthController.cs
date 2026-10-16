@@ -11,12 +11,12 @@ namespace Ogani.WebApp.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthsController : ControllerBase
+public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
     private readonly JwtOptions _jwtOptions;
 
-    public AuthsController(IAuthService authService, IOptions<JwtOptions> jwtOptions)
+    public AuthController(IAuthService authService, IOptions<JwtOptions> jwtOptions)
     {
         _authService = authService;
         _jwtOptions = jwtOptions.Value;
@@ -169,7 +169,12 @@ public class AuthsController : ControllerBase
     [Authorize]
     public async Task<IActionResult> SendEmailConfirmation()
     {
-        string userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return BadRequest(new { Message = "Invalid user id." });
+        }
 
         bool isSent = await SendEmailConfirmationAsync(userId);
         if (!isSent)

@@ -42,6 +42,7 @@ namespace Ogani.WebApp.UI.Controllers
                 await HttpContext.SignInUserAsync(user, isPersistent: true);
 
                 await SendEmailConfirmationAsync(user.Id);
+                TempData["SuccessMessage"] = "Account created successfully.";
             }
             catch (BusinessValidationException ex)
             {
@@ -58,7 +59,6 @@ namespace Ogani.WebApp.UI.Controllers
                 return Redirect(returnUrl);
             }
 
-            TempData["SuccessMessage"] = "Account created successfully.";
             return RedirectToAction("Index", "Home");
         }
 
@@ -82,6 +82,7 @@ namespace Ogani.WebApp.UI.Controllers
             {
                 AppUserDTO user = await _authService.ValidateUserAsync(model);
                 await HttpContext.SignInUserAsync(user, isPersistent: model.RememberMe);
+                TempData["SuccessMessage"] = "Login successfully.";
             }
             catch (BusinessValidationException ex)
             {
@@ -98,7 +99,6 @@ namespace Ogani.WebApp.UI.Controllers
                 return Redirect(returnUrl);
             }
 
-            TempData["SuccessMessage"] = "Login successfully.";
             return RedirectToAction("Index", "Home");
         }
 
@@ -159,6 +159,7 @@ namespace Ogani.WebApp.UI.Controllers
                 }
 
                 await HttpContext.SignInUserAsync(user, isPersistent: true);
+                TempData["SuccessMessage"] = "Profile updated successfully.";
             }
             catch (BusinessValidationException ex)
             {
@@ -170,7 +171,6 @@ namespace Ogani.WebApp.UI.Controllers
                 return View(dto);
             }
 
-            TempData["SuccessMessage"] = "Profile updated successfully.";
             return RedirectToAction(nameof(Profile));
         }
 
@@ -190,6 +190,7 @@ namespace Ogani.WebApp.UI.Controllers
             try
             {
                 await _authService.ChangePasswordAsync(userId, model);
+                TempData["SuccessMessage"] = "Your password has been changed successfully.";
             }
             catch (BusinessValidationException ex)
             {
@@ -201,7 +202,6 @@ namespace Ogani.WebApp.UI.Controllers
                 return View(model);
             }
 
-            TempData["SuccessMessage"] = "Your password has been changed successfully.";
             return RedirectToAction(nameof(Profile));
         }
 
@@ -260,6 +260,7 @@ namespace Ogani.WebApp.UI.Controllers
             try
             {
                 await _authService.ResetPasswordAsync(model);
+                TempData["SuccessMessage"] = "Your password has been changed successfully.";
             }
             catch (BusinessValidationException ex)
             {
@@ -269,7 +270,6 @@ namespace Ogani.WebApp.UI.Controllers
                 return View(model);
             }
 
-            TempData["SuccessMessage"] = "Your password has been changed successfully.";
             return RedirectToAction(nameof(Login));
         }
 
@@ -290,6 +290,7 @@ namespace Ogani.WebApp.UI.Controllers
             {
                 string confirmEmailUrl = Url.Action("ConfirmEmail", "Account", null, Request.Scheme)!;
                 await _authService.SendEmailConfirmationAsync(userId, confirmEmailUrl);
+                TempData["SuccessMessage"] = "Email sent.";
             }
 
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
@@ -297,7 +298,7 @@ namespace Ogani.WebApp.UI.Controllers
                 return Redirect(returnUrl);
             }
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction(nameof(Profile));
         }
 
         [HttpGet]
@@ -306,14 +307,14 @@ namespace Ogani.WebApp.UI.Controllers
             try
             {
                 await _authService.ConfirmEmailAsync(userId, token);
+                TempData["SuccessMessage"] = "Email successfully confirmed";
             }
             catch (BusinessValidationException ex)
             {
                 foreach (var error in ex.Errors)
-                    ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
+                    ModelState.AddModelError("", error.ErrorMessage);
             }
 
-            TempData["SuccessMessage"] = "Email successfully confirmed";
             return View();
         }
 

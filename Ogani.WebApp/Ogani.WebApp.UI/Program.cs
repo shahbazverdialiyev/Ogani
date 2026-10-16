@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Ogani.WebApp.Business.Extensions;
+using Ogani.WebApp.Business.Utilities;
 using Ogani.WebApp.DataAccess.Extensions;
 using Ogani.WebApp.UI.Extensions;
 
@@ -15,6 +16,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDataAccessServices(connectionString);
 
 builder.Services.AddBusinessServices();
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+
 builder.Services.AddCookieAuthentication();
 
 var app = builder.Build();

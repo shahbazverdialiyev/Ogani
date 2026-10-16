@@ -60,7 +60,6 @@ namespace Ogani.WebApp.Business.Services
                 throw new BusinessValidationException(errors);
             }
 
-
             await _userManager.AddToRoleAsync(user, "Member");
 
             return new AppUserDTO
@@ -94,7 +93,6 @@ namespace Ogani.WebApp.Business.Services
             if (!isPasswordValid)
                 throw new BusinessValidationException("Username or password is false.");
 
-
             var userRoles = await _userManager.GetRolesAsync(user);
 
             return new AppUserDTO
@@ -120,7 +118,8 @@ namespace Ogani.WebApp.Business.Services
                 UserName = user.UserName!,
                 FirstName = user.FirstName,
                 LastName = user.LastName,
-                Email = user.Email!
+                Email = user.Email!,
+                IsEmailConfirmed = user.EmailConfirmed,
             };
         }
 
@@ -140,7 +139,12 @@ namespace Ogani.WebApp.Business.Services
             user.UserName = dto.UserName;
             user.FirstName = dto.FirstName;
             user.LastName = dto.LastName;
-            user.Email = dto.Email;
+
+            if (user.Email != dto.Email)
+            {
+                user.Email = dto.Email;
+                user.EmailConfirmed = false;
+            }
 
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)
@@ -238,22 +242,22 @@ namespace Ogani.WebApp.Business.Services
         public async Task ConfirmEmailAsync(string userId, string token)
         {
             if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
-                throw new BusinessException("Invalid confirm request.");
+                throw new BusinessValidationException("Invalid confirm request.");
 
             var user = await _userManager.FindByIdAsync(userId) ??
-                throw new BusinessException("User not found.");
+                throw new BusinessValidationException("User not found.");
 
-            if (user.EmailConfirmed)
-                throw new BusinessException("This email address is confirmed");
-
-            byte[] tokenBytes = WebEncoders.Base64UrlDecode(token);
-            string decodeToken = Encoding.UTF8.GetString(tokenBytes);
-
-            var result = await _userManager.ConfirmEmailAsync(user, decodeToken);
-            if (!result.Succeeded)
+            if (!user.EmailConfirmed)
             {
-                var errors = result.Errors.Select(error => new ValidationFailure(string.Empty, error.Description) { ErrorCode = error.Code }).ToList();
-                throw new BusinessValidationException(errors);
+                byte[] tokenBytes = WebEncoders.Base64UrlDecode(token);
+                string decodeToken = Encoding.UTF8.GetString(tokenBytes);
+
+                var result = await _userManager.ConfirmEmailAsync(user, decodeToken);
+                if (!result.Succeeded)
+                {
+                    var errors = result.Errors.Select(error => new ValidationFailure(string.Empty, error.Description) { ErrorCode = error.Code }).ToList();
+                    throw new BusinessValidationException(errors);
+                }
             }
         }
     }
