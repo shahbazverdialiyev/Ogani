@@ -15,18 +15,13 @@ namespace Ogani.WebApp.DataAccess.UnitOfWork
             where TKey : notnull;
 
         IProductRepository ProductRepository { get; }
-
         ICategoryRepository CategoryRepository { get; }
-
         IHeroRepository HeroRepository { get; }
-
         IDiscountRepository DiscountRepository { get; }
-
         IContactRepository ContactRepository { get; }
-
         ISocialLinkRepository SocialLinkRepository { get; }
-
         IUsefulLinkRepository UsefulLinkRepository { get; }
+        IRefreshTokenRepository RefreshTokenRepository { get; }
 
         Task<int> SaveChangesAsync();
     }
