@@ -3,7 +3,6 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
-using Ogani.WebApp.Business.Authentication;
 using Ogani.WebApp.Business.Exceptions;
 using Ogani.WebApp.Business.Services.Interfaces;
 using Ogani.WebApp.DTOs.Auth;
@@ -62,15 +61,7 @@ namespace Ogani.WebApp.Business.Services
 
             await _userManager.AddToRoleAsync(user, "Member");
 
-            return new AppUserDTO
-            {
-                Id = user.Id,
-                UserName = dto.UserName,
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
-                Email = dto.Email,
-                Roles = new() { "Member" }
-            };
+            return await ToDtoAsync(user);
         }
 
         public async Task<AppUserDTO> ValidateUserAsync(LoginDTO dto)
@@ -89,22 +80,20 @@ namespace Ogani.WebApp.Business.Services
             user ??= await _userManager.FindByNameAsync(dto.UserNameOrEmail)
                  ?? throw new BusinessValidationException("Username or password is false.");
 
-            var isPasswordValid = await _userManager.CheckPasswordAsync(user, dto.Password);
-            if (!isPasswordValid)
+            if (await _userManager.IsLockedOutAsync(user))
                 throw new BusinessValidationException("Username or password is false.");
 
-            var userRoles = await _userManager.GetRolesAsync(user);
-
-            return new AppUserDTO
+            var isPasswordValid = await _userManager.CheckPasswordAsync(user, dto.Password);
+            if (!isPasswordValid)
             {
-                Id = user.Id,
-                UserName = user.UserName!,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                Email = user.Email!,
-                IsEmailConfirmed = user.EmailConfirmed,
-                Roles = userRoles.ToList() ?? []
-            };
+                await _userManager.AccessFailedAsync(user);
+                throw new BusinessValidationException("Username or password is false.");
+            }
+
+            if (await _userManager.GetAccessFailedCountAsync(user) > 0)
+                await _userManager.ResetAccessFailedCountAsync(user);
+
+            return await ToDtoAsync(user);
         }
 
         public async Task<ProfileUpdateDTO> GetUserProfileAsync(string id)
@@ -177,15 +166,12 @@ namespace Ogani.WebApp.Business.Services
             if (!validationResult.IsValid)
                 throw new BusinessValidationException(validationResult.Errors);
 
-            AppUser? user = null;
+            AppUser? user = dto.UserNameOrEmail.Contains("@") ?
+                await _userManager.FindByEmailAsync(dto.UserNameOrEmail) :
+                await _userManager.FindByNameAsync(dto.UserNameOrEmail);
 
-            if (dto.UserNameOrEmail.Contains("@"))
-            {
-                user = await _userManager.FindByEmailAsync(dto.UserNameOrEmail);
-            }
-
-            user ??= await _userManager.FindByNameAsync(dto.UserNameOrEmail)
-                 ?? throw new BusinessValidationException("user not found.");
+            if (user is null) 
+                return;
 
             string rawToken = await _userManager.GeneratePasswordResetTokenAsync(user);
             byte[] tokenBytes = Encoding.UTF8.GetBytes(rawToken);
@@ -208,7 +194,7 @@ namespace Ogani.WebApp.Business.Services
             var user = await _userManager.FindByIdAsync(dto.Id) ??
                 throw new NotFoundException("User not found.");
 
-            byte[] tokenBytes = WebEncoders.Base64UrlDecode(dto.token);
+            byte[] tokenBytes = WebEncoders.Base64UrlDecode(dto.Token);
             string decodeToken = Encoding.UTF8.GetString(tokenBytes);
 
             var result = await _userManager.ResetPasswordAsync(user, decodeToken, dto.NewPassword);
@@ -260,5 +246,24 @@ namespace Ogani.WebApp.Business.Services
                 }
             }
         }
+
+        public async Task<AppUserDTO?> GetUserByIdAsync(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            return user is null ? null : await ToDtoAsync(user);
+        }
+
+        private async Task<AppUserDTO> ToDtoAsync(AppUser user) => new()
+        {
+            Id = user.Id,
+            UserName = user.UserName!,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email!,
+            IsEmailConfirmed = user.EmailConfirmed,
+            Roles = (await _userManager.GetRolesAsync(user)).ToList(),
+            SecurityStamp = user.SecurityStamp!,
+            ConcurrencyStamp = user.ConcurrencyStamp!
+        };
     }
 }

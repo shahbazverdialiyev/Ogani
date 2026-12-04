@@ -1,4 +1,6 @@
-﻿namespace Ogani.WebApp.DTOs.Auth
+﻿using System.Text.Json.Serialization;
+
+namespace Ogani.WebApp.DTOs.Auth
 {
     public class AppUserDTO
     {
@@ -17,5 +19,10 @@
         public bool IsEmailConfirmed {  get; set; }
 
         public List<string> Roles { get; set; } = [];
+
+        [JsonIgnore]
+        public string SecurityStamp { get; set; } = null!;
+        [JsonIgnore]
+        public string ConcurrencyStamp { get; set; } = null!;
     }
 }

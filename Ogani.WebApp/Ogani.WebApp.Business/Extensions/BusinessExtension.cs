@@ -1,6 +1,5 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using Ogani.WebApp.Business.Authentication;
 using Ogani.WebApp.Business.Mappings.AutoMapper;
 using Ogani.WebApp.Business.Services;
 using Ogani.WebApp.Business.Services.Interfaces;
@@ -22,6 +21,7 @@ namespace Ogani.WebApp.Business.Extensions
 
             // Authentication
             services.AddScoped<IAuthService, AuthManager>();
+            services.AddScoped<IRefreshTokenService, RefreshTokenManager>();
 
             //Managers
             services.AddScoped<IUserService, AppUserManager>();

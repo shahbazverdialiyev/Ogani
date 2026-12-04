@@ -1,6 +1,6 @@
 ﻿using Ogani.WebApp.DTOs.Auth;
 
-namespace Ogani.WebApp.Business.Authentication
+namespace Ogani.WebApp.Business.Services.Interfaces
 {
     public interface IAuthService
     {
@@ -21,5 +21,7 @@ namespace Ogani.WebApp.Business.Authentication
         Task SendEmailConfirmationAsync(string userId, string clientConfirmUrl);
 
         Task ConfirmEmailAsync(string userId, string token);
+
+        Task<AppUserDTO?> GetUserByIdAsync(string userId);
     }
 }
