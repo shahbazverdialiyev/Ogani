@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Ogani.WebApp.DTOs.Auth;
 using System.IdentityModel.Tokens.Jwt;
@@ -77,7 +76,7 @@ namespace Ogani.WebApp.API.Extensions
                 Subject = new ClaimsIdentity(claims),
                 Issuer = jwtOptions.Issuer,
                 Audience = jwtOptions.Audience,
-                Expires = DateTime.UtcNow.AddMinutes(jwtOptions.ExpireMinutes),
+                Expires = DateTime.UtcNow.AddMinutes(jwtOptions.AccessTokenExpirationMinutes),
                 SigningCredentials = credentials
             };
 
