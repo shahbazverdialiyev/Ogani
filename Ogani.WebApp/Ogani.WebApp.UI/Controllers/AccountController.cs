@@ -2,8 +2,8 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Ogani.WebApp.Business.Authentication;
 using Ogani.WebApp.Business.Exceptions;
+using Ogani.WebApp.Business.Services.Interfaces;
 using Ogani.WebApp.DTOs.Auth;
 using Ogani.WebApp.UI.Extensions;
 using Ogani.WebApp.UI.Models.Account;
@@ -107,7 +107,7 @@ namespace Ogani.WebApp.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout(string? returnUrl = null)
         {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignOutUserAsync();
 
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
@@ -133,32 +133,20 @@ namespace Ogani.WebApp.UI.Controllers
         public async Task<IActionResult> Profile(ProfileUpdateDTO dto)
         {
             dto.Id = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            bool emailChanged = dto.Email != User.FindFirstValue(ClaimTypes.Email);
 
             if (!ModelState.IsValid)
                 return View(dto);
 
             try
             {
-                await _authService.UpdateUserProfileAsync(dto);
-
-                AppUserDTO user = new()
+                if (emailChanged)
                 {
-                    Id = dto.Id,
-                    UserName = dto.UserName,
-                    FirstName = dto.FirstName,
-                    LastName = dto.LastName,
-                    Email = dto.Email,
-                    IsEmailConfirmed = bool.Parse(User.FindFirstValue("IsEmailConfirmed") ?? "false"),
-                    Roles = User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).ToList()
-                };
-
-                if (dto.Email != User.FindFirstValue(ClaimTypes.Email))
-                {
-                    user.IsEmailConfirmed = false;
+                    dto.IsEmailConfirmed = false;
                     await SendEmailConfirmationAsync(dto.Id);
                 }
 
-                await HttpContext.SignInUserAsync(user, isPersistent: true);
+                await _authService.UpdateUserProfileAsync(dto);
                 TempData["SuccessMessage"] = "Profile updated successfully.";
             }
             catch (BusinessValidationException ex)
@@ -190,6 +178,13 @@ namespace Ogani.WebApp.UI.Controllers
             try
             {
                 await _authService.ChangePasswordAsync(userId, model);
+
+                AppUserDTO user = await _authService.GetUserByIdAsync(userId)
+                    ?? throw new NotFoundException("User not found.");
+
+                var auth = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                await HttpContext.SignInUserAsync(user, auth.Properties?.IsPersistent ?? false);
+
                 TempData["SuccessMessage"] = "Your password has been changed successfully.";
             }
             catch (BusinessValidationException ex)
@@ -223,7 +218,7 @@ namespace Ogani.WebApp.UI.Controllers
 
             try
             {
-                string resetPasswordUrl = Url.Action("ResetPassword", "Account", null, Request.Scheme)!;
+                string resetPasswordUrl = Url.ActionLink(nameof(ResetPassword))!;
                 await _authService.SendPasswordResetEmailAsync(dto, resetPasswordUrl);
             }
             catch (BusinessValidationException ex)
@@ -288,7 +283,7 @@ namespace Ogani.WebApp.UI.Controllers
             }
             else
             {
-                string confirmEmailUrl = Url.Action("ConfirmEmail", "Account", null, Request.Scheme)!;
+                string confirmEmailUrl = Url.ActionLink(nameof(ConfirmEmail))!;
                 await _authService.SendEmailConfirmationAsync(userId, confirmEmailUrl);
                 TempData["SuccessMessage"] = "Email sent.";
             }
@@ -324,7 +319,7 @@ namespace Ogani.WebApp.UI.Controllers
         {
             try
             {
-                string confirmEmailUrl = Url.Action("ConfirmEmail", "Account", null, Request.Scheme)!;
+                string confirmEmailUrl = Url.ActionLink(nameof(ConfirmEmail))!;
                 await _authService.SendEmailConfirmationAsync(userId, confirmEmailUrl);
             }
             catch (BusinessException ex)
