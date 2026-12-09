@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Ogani.WebApp.Entities;
+using Ogani.WebApp.Entities.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,6 +41,13 @@ namespace Ogani.WebApp.DataAccess.Configurations
                    .WithMany(c => c.Products)
                    .HasForeignKey(p => p.CategoryId)
                    .OnDelete(DeleteBehavior.SetNull);
+
+            builder.HasMany(p => p.WishlistedByUsers)
+                    .WithMany(u => u.WishlistProducts)
+                    .UsingEntity<Dictionary<string, object>>(
+                    "WishlistItems",
+                    r => r.HasOne<AppUser>().WithMany().HasForeignKey("UserId"),
+                    l => l.HasOne<Product>().WithMany().HasForeignKey("ProductId"));
         }
     }
 

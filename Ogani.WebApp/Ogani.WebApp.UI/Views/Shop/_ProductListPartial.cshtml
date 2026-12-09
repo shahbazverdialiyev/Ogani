@@ -35,17 +35,20 @@ else
     <div class="row">
         @foreach (var product in Model.Items)
         {
+            var wishlistBtnClass = product.IsInWishlist ? "active" : "";
+            var wishlistBtnTitle = product.IsInWishlist ? "Remove from wishlist" : "Add to wishlist";
+
             <div class="col-lg-4 col-md-6 col-sm-6">
 
-                <div class="product__item interactive-item" onclick="window.location.href='@Url.Action("Details", new { id = product.Id })'">
+                <div class="product__item interactive-item" onclick="if (!event.target.closest('a')) window.location.href='@Url.Action("Details", new { id = product.Id })'">
 
-            <div class="product__item__pic"
+                    <div class="product__item__pic"
                          style="background-image:url('@product.ImageUrl')">
 
                         <ul class="product__item__pic__hover">
 
                             <li>
-                                <a href="#">
+                                <a class="wishlist-btn @wishlistBtnClass" data-product-id="@product.Id" title="@wishlistBtnTitle">
                                     <i class="fa fa-heart"></i>
                                 </a>
                             </li>
@@ -70,12 +73,12 @@ else
 
                         <h6>
                             <a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">
-                            @product.Name
+                                @product.Name
                             </a>
                         </h6>
 
-                    @if (product.DiscountPercentage > 0)
-                    {
+                        @if (product.DiscountPercentage > 0)
+                        {
                             <h5>
 
                                 <del>
@@ -85,13 +88,13 @@ else
                                 $@product.DiscountedPrice.ToString("F2")
 
                             </h5>
-                    }
-                    else
-                    {
+                        }
+                        else
+                        {
                             <h5>
                                 $@product.Price.ToString("F2")
                             </h5>
-                    }
+                        }
 
                     </div>
 

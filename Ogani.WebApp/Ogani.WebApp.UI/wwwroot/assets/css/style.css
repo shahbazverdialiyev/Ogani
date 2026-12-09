@@ -2937,6 +2937,32 @@ ol {
         background-color: #7fad3930;
     }
 
+.wishlist-btn.active i {
+    color: #dd2222!important;
+}
+
+.wishlist-btn.is-loading {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.featured__item__text h5 .old-price {
+    color: #b2b2b2;
+    font-weight: 400;
+    text-decoration: line-through;
+    margin-left: 6px;
+}
+
+.wishlist-item.is-removed .featured__item__text,
+.wishlist-item.is-removed .featured__item__pic {
+    opacity: 0.45;
+    transition: opacity .2s;
+}
+
+.wishlist-item.is-removed .featured__item__pic__hover {
+    opacity: 1;
+}
+
 /*--------------------------------- Responsive Media Quaries -----------------------------*/
 
 @media only screen and (min-width: 1200px) {

@@ -43,7 +43,7 @@
                                             @if (User.IsInRole("Admin"))
                                             {
                                                 <li>
-                                                    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="text-danger fw-bold">
+                                                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="text-danger fw-bold">
                                                         <i class="fa fa-cogs"></i> Admin Panel
                                                     </a>
                                                 </li>
@@ -105,8 +105,8 @@
             <div class="col-lg-3">
                 <div class="header__cart">
                     <ul>
-                        <li><a href="#"><i class="fa fa-heart"></i> <span>1</span></a></li>
-                        <li><a href="#"><i class="fa fa-shopping-bag"></i> <span>3</span></a></li>
+                        <li><a asp-controller="Wishlist" asp-action="Index"><i class="fa fa-heart"></i> <span>1</span></a></li>
+                        <li><a asp-controller="Cart" asp-action="Index"><i class="fa fa-shopping-bag"></i> <span>3</span></a></li>
                     </ul>
                     <div class="header__cart__price">item: <span>$150.00</span></div>
                 </div>

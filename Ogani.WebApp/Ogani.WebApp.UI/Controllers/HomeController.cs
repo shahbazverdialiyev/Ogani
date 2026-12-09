@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Ogani.WebApp.Business.Services.Interfaces;
 using Ogani.WebApp.UI.Models.Home;
+using System.Security.Claims;
 
 namespace Ogani.WebApp.UI.Controllers
 {
@@ -9,6 +10,7 @@ namespace Ogani.WebApp.UI.Controllers
     {
         private readonly ICategoryService _categoryService;
         private readonly IProductService _productService;
+        private string? UserId=> User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         public HomeController(ICategoryService categoryService, IProductService productService)
         {
@@ -22,8 +24,8 @@ namespace Ogani.WebApp.UI.Controllers
             HomeVM model = new()
             {
                 Categories = await _categoryService.GetCategoriesForUIAsync(),
-                FeaturedProducts = await _productService.GetFeaturedProductsAsync(),
-                LatestProducts = await _productService.GetLatestProductsAsync()
+                FeaturedProducts = await _productService.GetFeaturedProductsAsync(UserId),
+                LatestProducts = await _productService.GetLatestProductsAsync(UserId)
             };
 
             return View(model);

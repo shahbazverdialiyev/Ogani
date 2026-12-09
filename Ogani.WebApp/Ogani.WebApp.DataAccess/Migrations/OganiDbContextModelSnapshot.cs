@@ -601,6 +601,21 @@ namespace Ogani.WebApp.DataAccess.Migrations
                     b.ToTable("UsefulLinks");
                 });
 
+            modelBuilder.Entity("WishlistItems", b =>
+                {
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ProductId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("WishlistItems");
+                });
+
             modelBuilder.Entity("DiscountProduct", b =>
                 {
                     b.HasOne("Ogani.WebApp.Entities.Discount", null)
@@ -686,6 +701,21 @@ namespace Ogani.WebApp.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("WishlistItems", b =>
+                {
+                    b.HasOne("Ogani.WebApp.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Ogani.WebApp.Entities.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Ogani.WebApp.Entities.Category", b =>
