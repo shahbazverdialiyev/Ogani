@@ -22,6 +22,7 @@ namespace Ogani.WebApp.DataAccess.UnitOfWork
         ISocialLinkRepository SocialLinkRepository { get; }
         IUsefulLinkRepository UsefulLinkRepository { get; }
         IRefreshTokenRepository RefreshTokenRepository { get; }
+        IWishlistRepository WishlistRepository { get; }
 
         Task<int> SaveChangesAsync();
     }

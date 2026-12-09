@@ -16,5 +16,6 @@ namespace Ogani.WebApp.DTOs.Client.ProductDTO
         public string? CategoryName { get; init; }
         public decimal DiscountPercentage { get; init; }
         public decimal DiscountedPrice => Price - (Price * DiscountPercentage / 100);
+        public bool IsInWishlist { get; init; }
     }
 }

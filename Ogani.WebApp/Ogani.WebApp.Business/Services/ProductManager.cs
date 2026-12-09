@@ -38,7 +38,7 @@ namespace Ogani.WebApp.Business.Services
             return _mapper.Map<IReadOnlyCollection<ProductReadDTO>>(products);
         }
 
-        public async Task<PagedResultDTO<ProductCardDTO>> GetProductsForShopAsync(ProductFilterDTO filter)
+        public async Task<PagedResultDTO<ProductCardDTO>> GetProductsForShopAsync(ProductFilterDTO filter, string? userId = null)
         {
             IQueryable<Product> query = GetRepository.GetQuery().Where(p => p.Status);
 
@@ -77,7 +77,8 @@ namespace Ogani.WebApp.Business.Services
                         Name = p.Name,
                         Price = p.Price,
                         ImageUrl = p.ImageUrl,
-                        CategoryName = p.Category!.Name,
+                        CategoryName = p.Category != null ? p.Category.Name : "",
+                        IsInWishlist = userId != null && p.WishlistedByUsers.Any(u => u.Id == userId),
 
                         DiscountPercentage = p.Discounts
                             .Where(d => d.Status &&
@@ -99,7 +100,7 @@ namespace Ogani.WebApp.Business.Services
             };
         }
 
-        public async Task<IReadOnlyCollection<ProductCardDTO>> GetFeaturedProductsAsync()
+        public async Task<IReadOnlyCollection<ProductCardDTO>> GetFeaturedProductsAsync(string? userId = null)
         {
             return await GetRepository.GetQuery().Where(p => p.Status && p.IsFeatured && p.Category != null)
                 .Select(p => new ProductCardDTO
@@ -109,6 +110,7 @@ namespace Ogani.WebApp.Business.Services
                     Price = p.Price,
                     ImageUrl = p.ImageUrl,
                     CategoryName = p.Category!.Name,
+                    IsInWishlist = userId != null && p.WishlistedByUsers.Any(u => u.Id == userId),
 
                     DiscountPercentage = p.Discounts.Where(d => d.Status &&
                                                            d.StartDate <= DateTime.UtcNow &&
@@ -117,29 +119,38 @@ namespace Ogani.WebApp.Business.Services
                 }).ToListAsync() ?? [];
         }
 
-        public async Task<IReadOnlyCollection<ProductCardDTO>> GetLatestProductsAsync()
+        public async Task<IReadOnlyCollection<ProductCardDTO>> GetLatestProductsAsync(string? userId = null)
         {
-            return await GetRepository.GetQuery().Where(p => p.Status).OrderBy(p => p.CreatedDate).Select(p => new ProductCardDTO()
+            return await GetRepository.GetQuery().Where(p => p.Status).OrderByDescending(p => p.CreatedDate).Select(p => new ProductCardDTO()
             {
                 Id = p.Id,
                 Name = p.Name,
                 Price = p.Price,
-                ImageUrl = p.ImageUrl
+                ImageUrl = p.ImageUrl,
+                CategoryName = p.Category != null ? p.Category.Name : "",
+                IsInWishlist = userId != null && p.WishlistedByUsers.Any(u => u.Id == userId),
+
+                DiscountPercentage = p.Discounts.Where(d => d.Status &&
+                                                       d.StartDate <= DateTime.UtcNow &&
+                                                       d.EndDate >= DateTime.UtcNow)
+                                                    .Max(d => (decimal?)d.DiscountPercentage) ?? 0
             }).ToListAsync() ?? [];
         }
 
-        public async Task<ProductDetailDTO> GetProductDetailAsync(int id)
+        public async Task<ProductDetailDTO> GetProductDetailAsync(int id, string? userId = null)
         {
             return await GetRepository.GetQuery().Where(p => p.Status && p.Id == id).Select(p => new ProductDetailDTO()
             {
+                Id = p.Id,
                 Name = p.Name,
                 Price = p.Price,
                 ImageUrl = p.ImageUrl,
-                CategoryName = p.Category!.Name,
+                CategoryName = p.Category != null ? p.Category.Name : "",
                 Description = p.Description,
                 Weight = p.Weight,
                 Info = p.Info,
                 IsAvailable = p.IsAvailable,
+                IsInWishlist = userId != null && p.WishlistedByUsers.Any(u => u.Id == userId),
 
                 DiscountPercentage = p.Discounts.Where(d => d.Status &&
                                                            d.StartDate <= DateTime.UtcNow &&
@@ -149,17 +160,24 @@ namespace Ogani.WebApp.Business.Services
             ?? throw new NotFoundException(nameof(ProductDetailDTO), id);
         }
 
-        public async Task<IReadOnlyCollection<ProductCardDTO>> GetProductsByCategoryForUIAsync(int id)
+        public async Task<IReadOnlyCollection<ProductCardDTO>> GetProductsByCategoryForUIAsync(int id, string? userId = null)
         {
             return await GetRepository.GetQuery().Where(p => p.Status && p.CategoryId == id).Select(p => new ProductCardDTO()
             {
+                Id = p.Id,
                 Name = p.Name,
                 Price = p.Price,
-                ImageUrl = p.ImageUrl
+                ImageUrl = p.ImageUrl,
+                CategoryName = p.Category!.Name,
+                IsInWishlist = userId != null && p.WishlistedByUsers.Any(u => u.Id == userId),
+                DiscountPercentage = p.Discounts.Where(d => d.Status &&
+                                                           d.StartDate <= DateTime.UtcNow &&
+                                                           d.EndDate >= DateTime.UtcNow)
+                                                    .Max(d => (decimal?)d.DiscountPercentage) ?? 0
             }).ToListAsync() ?? [];
         }
 
-        public async Task<IReadOnlyCollection<ProductCardDTO>> GetDiscountedProductsAsync()
+        public async Task<IReadOnlyCollection<ProductCardDTO>> GetDiscountedProductsAsync(string? userId = null)
         {
             return await GetRepository.GetQuery()
                 .Where(p => p.Status && p.Discounts.Any(d => d.Status &&
@@ -172,6 +190,7 @@ namespace Ogani.WebApp.Business.Services
                     CategoryName = p.Category != null ? p.Category.Name : "",
                     Price = p.Price,
                     ImageUrl = p.ImageUrl,
+                    IsInWishlist = userId != null && p.WishlistedByUsers.Any(u => u.Id == userId),
                     DiscountPercentage = p.Discounts.Where(d => d.Status &&
                                                            d.StartDate <= DateTime.UtcNow &&
                                                            d.EndDate >= DateTime.UtcNow)

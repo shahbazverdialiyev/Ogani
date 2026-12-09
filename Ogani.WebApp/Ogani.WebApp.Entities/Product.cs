@@ -1,4 +1,5 @@
 ﻿using Ogani.WebApp.Entities;
+using Ogani.WebApp.Entities.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,5 +26,6 @@ namespace Ogani.WebApp.Entities
         public Category? Category { get; set; }
 
         public ICollection<Discount> Discounts { get; set; } = [];
+        public ICollection<AppUser> WishlistedByUsers { get; set; } = [];
     }
 }

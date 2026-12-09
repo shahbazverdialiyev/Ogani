@@ -2,6 +2,7 @@
 using Ogani.WebApp.Business.Services.Interfaces;
 using Ogani.WebApp.DTOs.Client;
 using Ogani.WebApp.DTOs.Client.ProductDTO;
+using System.Security.Claims;
 
 namespace Ogani.WebApp.API.Controllers
 {
@@ -10,6 +11,7 @@ namespace Ogani.WebApp.API.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly IProductService _productService;
+        private string? UserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         public ProductsController(IProductService productService) =>
             _productService = productService;
@@ -24,23 +26,23 @@ namespace Ogani.WebApp.API.Controllers
                 return BadRequest(new { message = "Page and PageSize must be greater than zero." });
             }
 
-            var result = await _productService.GetProductsForShopAsync(filter);
+            var result = await _productService.GetProductsForShopAsync(filter,UserId);
             return Ok(result);
         }
 
         [HttpGet("featured")]
-        public async Task<IActionResult> GetFeaturedProducts() => Ok(await _productService.GetFeaturedProductsAsync());
+        public async Task<IActionResult> GetFeaturedProducts() => Ok(await _productService.GetFeaturedProductsAsync(UserId));
 
         [HttpGet("latest")]
-        public async Task<IActionResult> GetLatestProducts() => Ok(await _productService.GetLatestProductsAsync());
+        public async Task<IActionResult> GetLatestProducts() => Ok(await _productService.GetLatestProductsAsync(UserId));
 
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetProductDetail([FromRoute] int id) => Ok(await _productService.GetProductDetailAsync(id));
+        public async Task<IActionResult> GetProductDetail([FromRoute] int id) => Ok(await _productService.GetProductDetailAsync(id, UserId));
 
         [HttpGet("category/{id:int}")]
-        public async Task<IActionResult> GetProductsByCategoryForUI([FromRoute] int id) => Ok(await _productService.GetProductsByCategoryForUIAsync(id));
+        public async Task<IActionResult> GetProductsByCategoryForUI([FromRoute] int id) => Ok(await _productService.GetProductsByCategoryForUIAsync(id, UserId));
 
         [HttpGet("discounted")]
-        public async Task<IActionResult> GetDiscountedProducts() => Ok(await _productService.GetDiscountedProductsAsync());
+        public async Task<IActionResult> GetDiscountedProducts() => Ok(await _productService.GetDiscountedProductsAsync(UserId));
     }
 }
