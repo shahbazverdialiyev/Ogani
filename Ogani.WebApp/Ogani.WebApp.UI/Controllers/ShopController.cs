@@ -6,6 +6,7 @@ using Ogani.WebApp.DTOs.Client.ProductDTO;
 using Ogani.WebApp.Entities;
 using Ogani.WebApp.UI.Models.Home;
 using Ogani.WebApp.UI.Models.Shop;
+using System.Security.Claims;
 
 namespace Ogani.WebApp.UI.Controllers
 {
@@ -13,6 +14,7 @@ namespace Ogani.WebApp.UI.Controllers
     {
         private readonly ICategoryService _categoryService;
         private readonly IProductService _productService;
+        private string? UserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         public ShopController(ICategoryService categoryService, IProductService productService)
         {
@@ -24,7 +26,7 @@ namespace Ogani.WebApp.UI.Controllers
         public async Task<IActionResult> Index([FromQuery] ProductFilterDTO filter)
         {
 
-            PagedResultDTO<ProductCardDTO> products = await _productService.GetProductsForShopAsync(filter);
+            PagedResultDTO<ProductCardDTO> products = await _productService.GetProductsForShopAsync(filter, UserId);
 
             ViewBag.Categories = await _categoryService.GetCategoriesForUIAsync();
             ViewBag.Filter = filter;
@@ -42,7 +44,7 @@ namespace Ogani.WebApp.UI.Controllers
             ViewBag.Categories = await _categoryService.GetCategoriesForUIAsync();
             ViewBag.Filter = filter;
 
-            var result = await _productService.GetProductsForShopAsync(filter);
+            var result = await _productService.GetProductsForShopAsync(filter, UserId);
 
             return PartialView("_ProductsRowPartial", result);
         }
@@ -53,12 +55,12 @@ namespace Ogani.WebApp.UI.Controllers
             if (filter.Page < 1)
                 filter.Page = 1;
 
-            var result = await _productService.GetProductsForShopAsync(filter);
+            var result = await _productService.GetProductsForShopAsync(filter, UserId);
 
             return PartialView("_ProductListPartial", result);
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details(int id) => View(await _productService.GetProductDetailAsync(id));
+        public async Task<IActionResult> Details(int id) => View(await _productService.GetProductDetailAsync(id, UserId));
     }
 }

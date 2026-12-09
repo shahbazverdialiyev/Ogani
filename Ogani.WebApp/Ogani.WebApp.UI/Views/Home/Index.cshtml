@@ -43,7 +43,7 @@
                 {
                     <div class="col-lg-3 interactive-item">
                         <a asp-controller="Shop" asp-action="Index" asp-route-CategoryId="@category.Id">
-                            <div class="categories__item interactive-item set-bg" onclick="window.location.href='@Url.Action("Index","Shop", new { CategoryId = category.Id })'" data-setbg="@category.ImageUrl">
+                            <div class="categories__item interactive-item set-bg" onclick="window.location.href='@Url.Action("Index", "Shop", new { CategoryId = category.Id })'" data-setbg="@category.ImageUrl">
                                 <h5>@category.Name</h5>
                             </div>
                         </a>
@@ -84,11 +84,18 @@
                 ? ""
                 : product.CategoryName.Replace(" ", "_").ToLower();
 
+                var wishlistBtnClass = product.IsInWishlist ? "active" : "";
+                var wishlistBtnTitle = product.IsInWishlist ? "Remove from wishlist" : "Add to wishlist";
+
                 <div class="col-lg-3 col-md-4 col-sm-6 mix @categoryClass">
-                    <div class="featured__item interactive-item" onclick="window.location.href='@Url.Action("Details","Shop", new { id = product.Id })'">
+                    <div class="featured__item interactive-item" onclick="if (!event.target.closest('a')) window.location.href='@Url.Action("Details", "Shop", new { id = product.Id })'">
                         <div class="featured__item__pic set-bg" data-setbg="@product.ImageUrl">
                             <ul class="featured__item__pic__hover">
-                                <li><a href="#"><i class="fa fa-heart"></i></a></li>
+                                <li>
+                                    <a class="wishlist-btn @wishlistBtnClass" data-product-id="@product.Id" title="@wishlistBtnTitle">
+                                        <i class="fa fa-heart"></i>
+                                    </a>
+                                </li>
                                 <li><a href="#"><i class="fa fa-retweet"></i></a></li>
                                 <li><a href="#"><i class="fa fa-shopping-cart"></i></a></li>
                             </ul>

@@ -1,5 +1,4 @@
-﻿// 1. Qlobal Filter State Obyekti (URL-dən ilkin dəyərləri oxuyuruq)
-const urlParams = new URLSearchParams(window.location.search);
+﻿const urlParams = new URLSearchParams(window.location.search);
 
 const filterState = {
     Search: urlParams.get("Search") || "",
@@ -10,11 +9,11 @@ const filterState = {
     Page: parseInt(urlParams.get("Page")) || 1
 };
 
-const defaultValues = [null, "", undefined, "default"]
+const defaultValues = [null, "", undefined, "default", 1]
 
 $(document).ready(function () {
 
-    history.replacestate({ ...filterstate }, "", window.location.href);
+    history.replaceState({ ...filterState }, "", window.location.href);
 
     loadProducts();
 
@@ -36,17 +35,14 @@ function loadProducts(actionName = "Products", destination = "#product-list", pu
         window.history.pushState(filterState, "", newUrl);
     }
 
-    // Action adı parametr olaraq URL-ə yazılır
     $.ajax({
         url: `/Shop/${actionName}?` + queryString,
         type: "GET",
         success: function (result) {
             $(destination).html(result);
 
-            // UI bərpaları
             initProducts(destination);
 
-            // Əgər bütün row yüklənibsə, slider-i da təzələyirik
 
         },
         error: function (xhr) {
@@ -55,7 +51,6 @@ function loadProducts(actionName = "Products", destination = "#product-list", pu
     });
 }
 
-// Helper: NiceSelect Bərpası VƏ Xəta Yoxlaması (Safely Check)
 function initProducts(container) {
     if ($.fn.niceSelect) {
         $(container).find("select").niceSelect();
@@ -65,7 +60,6 @@ function initProducts(container) {
     }
 }
 
-// Helper: Price Range Slider Bərpası
 function initPriceRange() {
     let $slider = $(".price-range");
     if ($slider.length === 0 || !$.fn.slider) return;
@@ -96,9 +90,6 @@ function initPriceRange() {
     $("#maxamount").val('$' + $slider.slider("values", 1));
 }
 
-// ================= EVENT LISTENER-LƏR =================
-
-// A) SEARCH FORM SUBMIT (Home səhifəsində normal redirect, Shop-da AJAX çalışacaq)
 $(document).on("submit", "#shop-search-form", function (e) {
     if (window.location.pathname.toLowerCase().includes("/shop")) {
         e.preventDefault();
@@ -115,7 +106,6 @@ $(document).on("submit", "#shop-search-form", function (e) {
     }
 });
 
-// B) KATEQORİYA SEÇİMİ
 $(document).on("click", ".category-filter", function (e) {
     e.preventDefault();
 
@@ -141,7 +131,6 @@ $(document).on("click", ".category-filter", function (e) {
     loadProducts("ProductsRow", "#products-row");
 });
 
-// C) ÇEŞİDLƏMƏ (SortBy - NiceSelect Dropdown)
 $(document).on("change", ".filter__sort select", function () {
     filterState.SortBy = $(this).val();
     filterState.Page = 1;
@@ -149,7 +138,6 @@ $(document).on("change", ".filter__sort select", function () {
     loadProducts();
 });
 
-// D) SƏHİFƏLƏMƏ (Pagination Links)
 $(document).on("click", ".product__pagination a.page_link", function (e) {
     e.preventDefault();
 
@@ -157,12 +145,10 @@ $(document).on("click", ".product__pagination a.page_link", function (e) {
     loadProducts();
 });
 
-// E) BRAUZERİN BACK / FORWARD DÜYMƏLƏRİ İLƏ İŞLƏMƏK (Popstate)
 window.onpopstate = function (event) {
     if (event.state) {
         Object.assign(filterState, event.state);
     } else {
-        // İllin vəziyyətə qayıdırıq
         const currentParams = new URLSearchParams(window.location.search);
         filterState.Search = currentParams.get("Search") || "";
         filterState.CategoryId = currentParams.get("CategoryId") || "";
