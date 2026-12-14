@@ -2,11 +2,11 @@
 @model IReadOnlyCollection<ProductCardDTO>
 
 @{
-    ViewData["Title"] = "Wishlist";
+    ViewBag.ActivePage = "Wishlist";
 }
 
 <!-- Breadcrumb Section -->
-<section class="breadcrumb-section set-bg" data-setbg="/img/breadcrumb.jpg">
+<section class="breadcrumb-section set-bg" data-setbg="/assets/img/breadcrumb.jpg">
     <div class="container">
         <div class="row">
             <div class="col-lg-12 text-center">
@@ -46,6 +46,17 @@
                                         <a class="wishlist-btn active" data-product-id="@item.Id" title="Remove from wishlist">
                                             <i class="fa fa-heart"></i>
                                         </a>
+                                        <li>
+                                            <a href="#">
+                                                <i class="fa fa-retweet"></i>
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="add-to-basket" data-product-id="@item.Id" title="Add to basket">
+                                                <i class="fa fa-shopping-cart"></i>
+                                            </a>
+                                        </li>
                                     </li>
                                 </ul>
                             </div>

@@ -143,6 +143,40 @@ namespace Ogani.WebApp.DataAccess.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Ogani.WebApp.Entities.BasketItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("UserId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("BasketItems");
+                });
+
             modelBuilder.Entity("Ogani.WebApp.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -682,6 +716,25 @@ namespace Ogani.WebApp.DataAccess.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ogani.WebApp.Entities.BasketItem", b =>
+                {
+                    b.HasOne("Ogani.WebApp.Entities.Product", "Product")
+                        .WithMany("BasketItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Ogani.WebApp.Entities.Identity.AppUser", "User")
+                        .WithMany("BasketItems")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Ogani.WebApp.Entities.Identity.RefreshToken", b =>
                 {
                     b.HasOne("Ogani.WebApp.Entities.Identity.AppUser", "User")
@@ -721,6 +774,16 @@ namespace Ogani.WebApp.DataAccess.Migrations
             modelBuilder.Entity("Ogani.WebApp.Entities.Category", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Ogani.WebApp.Entities.Identity.AppUser", b =>
+                {
+                    b.Navigation("BasketItems");
+                });
+
+            modelBuilder.Entity("Ogani.WebApp.Entities.Product", b =>
+                {
+                    b.Navigation("BasketItems");
                 });
 #pragma warning restore 612, 618
         }

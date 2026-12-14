@@ -33,6 +33,7 @@ namespace Ogani.WebApp.Business.Extensions
             services.AddScoped<ISocialLinkService, SocialLinkManager>();
             services.AddScoped<IUsefulLinkService, UsefulLinkManager>();
             services.AddScoped<IWishlistService, WishlistManager>();
+            services.AddScoped<IBasketService, BasketManager>();
 
             //FileService
             services.AddScoped<IFileService, LocalFileService>();

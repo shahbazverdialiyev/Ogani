@@ -13,5 +13,6 @@ namespace Ogani.WebApp.Entities.Identity
         public string LastName { get; set; } = null!;
         public string? ImageUrl { get; set; }
         public ICollection<Product> WishlistProducts { get; set; } = [];
+        public ICollection<BasketItem> BasketItems { get; set; } = [];
     }
 }

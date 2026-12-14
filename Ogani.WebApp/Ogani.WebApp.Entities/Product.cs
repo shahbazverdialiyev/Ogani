@@ -27,5 +27,6 @@ namespace Ogani.WebApp.Entities
 
         public ICollection<Discount> Discounts { get; set; } = [];
         public ICollection<AppUser> WishlistedByUsers { get; set; } = [];
+        public ICollection<BasketItem> BasketItems { get; set; } = [];
     }
 }

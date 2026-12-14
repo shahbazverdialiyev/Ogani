@@ -105,10 +105,25 @@
             <div class="col-lg-3">
                 <div class="header__cart">
                     <ul>
-                        <li><a asp-controller="Wishlist" asp-action="Index"><i class="fa fa-heart"></i> <span>1</span></a></li>
-                        <li><a asp-controller="Cart" asp-action="Index"><i class="fa fa-shopping-bag"></i> <span>3</span></a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="@(ViewBag.ActivePage == "Wishlist" ? "active" : "")">
+                                <a asp-controller="Wishlist" asp-action="Index"><i class="fa fa-heart"></i></a>
+                            </li>
+                            <li class="@(ViewBag.ActivePage == "Basket" ? "active" : "")">
+                                <a asp-controller="Basket" asp-action="Index"><i class="fa fa-shopping-bag"></i></a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="@(ViewBag.ActivePage == "Wishlist" ? "active" : "")">
+                                <a asp-controller="Account" asp-action="Login"><i class="fa fa-heart"></i></a>
+                            </li>
+                            <li class="@(ViewBag.ActivePage == "Basket" ? "active" : "")">
+                                <a asp-controller="Account" asp-action="Login"><i class="fa fa-shopping-bag"></i></a>
+                            </li>
+                        }
                     </ul>
-                    <div class="header__cart__price">item: <span>$150.00</span></div>
                 </div>
             </div>
         </div>
