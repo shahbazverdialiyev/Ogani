@@ -32,6 +32,7 @@ namespace Ogani.WebApp.DataAccess.Contexts
         public DbSet<UsefulLink> UsefulLinks { get; set; }
         public DbSet<Contact> Contacts { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<BasketItem> BasketItems { get; set; }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {

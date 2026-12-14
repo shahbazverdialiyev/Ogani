@@ -28,6 +28,7 @@ namespace Ogani.WebApp.DataAccess.UnitOfWork
         public IUsefulLinkRepository UsefulLinkRepository => new EFCoreUsefulLinkRepository(_context);
         public IRefreshTokenRepository RefreshTokenRepository => new EFCoreRefreshTokenRepository(_context);
         public IWishlistRepository WishlistRepository => new EFCoreWishlistRepository(_context);
+        public IBasketRepository BasketRepository => new EFCoreBasketRepository(_context);
 
         public async Task<int> SaveChangesAsync()
         {
