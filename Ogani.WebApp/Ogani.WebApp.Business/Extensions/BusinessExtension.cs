@@ -34,6 +34,7 @@ namespace Ogani.WebApp.Business.Extensions
             services.AddScoped<IUsefulLinkService, UsefulLinkManager>();
             services.AddScoped<IWishlistService, WishlistManager>();
             services.AddScoped<IBasketService, BasketManager>();
+            services.AddScoped<IOrderService, OrderManager>();
 
             //FileService
             services.AddScoped<IFileService, LocalFileService>();

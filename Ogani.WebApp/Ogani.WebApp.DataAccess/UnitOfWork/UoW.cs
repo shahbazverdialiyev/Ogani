@@ -29,6 +29,30 @@ namespace Ogani.WebApp.DataAccess.UnitOfWork
         public IRefreshTokenRepository RefreshTokenRepository => new EFCoreRefreshTokenRepository(_context);
         public IWishlistRepository WishlistRepository => new EFCoreWishlistRepository(_context);
         public IBasketRepository BasketRepository => new EFCoreBasketRepository(_context);
+        public IOrderRepository OrderRepository => new EFCoreOrderRepository(_context);
+
+        public async Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> operation)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var result = await operation();
+                await transaction.CommitAsync();
+                return result;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task ExecuteInTransactionAsync(Func<Task> operation)
+            => await ExecuteInTransactionAsync<object?>(async () =>
+            {
+                await operation();
+                return null;
+            });
 
         public async Task<int> SaveChangesAsync()
         {

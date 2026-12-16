@@ -102,5 +102,13 @@ namespace Ogani.WebApp.DataAccess.Concretes.EFCore
                               .AsNoTracking()
                               .ToListAsync();
         }
+
+        public async Task<bool> TryDecreaseStockAsync(int productId, int quantity)
+        {
+            int affected = await Table.Where(p => p.Id == productId && p.Status && p.IsAvailable && p.Quantity >= quantity)
+                                      .ExecuteUpdateAsync(p => p.SetProperty(p => p.Quantity, p => p.Quantity - quantity));
+
+            return affected == 1;
+        }
     }
 }

@@ -1,0 +1,14 @@
+﻿namespace Ogani.WebApp.DTOs.Client.OrderDTO
+{
+    public class CheckoutDTO
+    {
+        public string FirstName { get; init; } = null!;
+        public string LastName { get; init; } = null!;
+        public string Phone { get; init; } = null!;
+        public string Email { get; init; } = null!;
+        public string Country { get; init; } = null!;
+        public string Address { get; init; } = null!;
+        public string ZipCode { get; init; } = null!;
+        public string? Note { get; init; }
+    }
+}
