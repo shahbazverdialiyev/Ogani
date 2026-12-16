@@ -77,10 +77,10 @@
                                             }
                                         </td>
                                         <td class="shoping__cart__price">
-                                            $@item.DiscountedPrice.ToString("0.00")
+                                            $@item.DiscountedPrice.ToString("F2")
                                             @if (item.DiscountPercentage > 0)
                                             {
-                                                <span class="old-price">$@item.Price.ToString("0.00")</span>
+                                                <span class="old-price">$@item.Price.ToString("F2")</span>
                                             }
                                         </td>
                                         <td class="shoping__cart__quantity">
@@ -95,7 +95,7 @@
                                             </div>
                                         </td>
                                         <td class="shoping__cart__total line-total">
-                                            @(item.IsAvailable ? "$" + item.LineTotal.ToString("0.00") : "—")
+                                            @(item.IsAvailable ? "$" + item.LineTotal.ToString("F2") : "—")
                                         </td>
                                         <td class="shoping__cart__item__close">
                                             <span class="icon_close basket-remove" data-product-id="@item.Id" title="Remove"></span>
@@ -117,10 +117,10 @@
                     <div class="shoping__checkout">
                         <h5>Cart Total</h5>
                         <ul>
-                            <li>Subtotal <span class="cart-subtotal">$@((Model.TotalDiscount + Model.TotalPrice).ToString("0.00"))</span></li>
-                            <li>Total <span class="cart-total">$@Model.TotalPrice.ToString("0.00")</span></li>
+                            <li>Subtotal <span class="cart-subtotal">$@((Model.TotalDiscount + Model.TotalPrice).ToString("F2"))</span></li>
+                            <li>Total <span class="cart-total">$@Model.TotalPrice.ToString("F2")</span></li>
                         </ul>
-                        <a href="#" class="primary-btn checkout-btn @(Model.CanCheckout ? "" : "disabled")">PROCEED TO CHECKOUT</a>
+                        <a asp-controller="Orders" asp-action="Checkout" class="primary-btn checkout-btn @(Model.CanCheckout ? "" : "disabled")">PROCEED TO CHECKOUT</a>
                         <div class="text-danger mt-2 checkout-hint" @(Model.CanCheckout ? "hidden" : "")>Remove unavailable items or reduce quantities to continue.</div>
                     </div>
                 </div>
