@@ -54,6 +54,11 @@
                                                 </a>
                                             </li>
                                             <li>
+                                                <a asp-area="" asp-controller="Orders" asp-action="Index">
+                                                    <i class="fa fa-cube"></i> Orders
+                                                </a>
+                                            </li>
+                                            <li>
                                                 <form asp-area="" asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@returnUrl" method="post" id="clientLogoutForm" class="d-none"></form>
                                                 <a href="javascript:void(0);" onclick="document.getElementById('clientLogoutForm').submit();" class="text-danger">
                                                     <i class="fa fa-sign-out"></i> Logout

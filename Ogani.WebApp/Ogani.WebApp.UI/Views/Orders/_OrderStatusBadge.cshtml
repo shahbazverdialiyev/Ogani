@@ -1,0 +1,16 @@
+﻿@using Ogani.WebApp.Entities.Enums
+@model OrderStatus
+
+@{
+    var badge = Model switch
+    {
+        OrderStatus.Pending => "warning",
+        OrderStatus.Confirmed => "info",
+        OrderStatus.Shipped => "primary",
+        OrderStatus.Delivered => "success",
+        OrderStatus.Cancelled => "danger",
+        _ => "secondary"
+    };
+}
+
+<span class="badge badge-@badge">@Model</span>
