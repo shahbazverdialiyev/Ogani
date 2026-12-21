@@ -25,6 +25,7 @@ namespace Ogani.WebApp.DataAccess.UnitOfWork
         IWishlistRepository WishlistRepository { get; }
         IBasketRepository BasketRepository { get; }
         IOrderRepository OrderRepository { get; }
+        IAppUserRepository AppUserRepository { get; }
 
         Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> operation);
         Task ExecuteInTransactionAsync(Func<Task> operation);

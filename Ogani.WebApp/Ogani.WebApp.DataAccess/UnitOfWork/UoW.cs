@@ -30,6 +30,7 @@ namespace Ogani.WebApp.DataAccess.UnitOfWork
         public IWishlistRepository WishlistRepository => new EFCoreWishlistRepository(_context);
         public IBasketRepository BasketRepository => new EFCoreBasketRepository(_context);
         public IOrderRepository OrderRepository => new EFCoreOrderRepository(_context);
+        public IAppUserRepository AppUserRepository => new AppUserRepository(_context);
 
         public async Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> operation)
         {
