@@ -136,6 +136,9 @@ namespace Ogani.WebApp.Business.Services
                 await _uow.AppUserRepository.CountUsersInRoleAsync(AdminRole) <= 1)
                 throw new BusinessException("The last admin user cannot be removed from the admin role.");
 
+            if(await _uow.AppUserRepository.HasActiveOrdersAsync(id))
+                throw new BusinessException("This user has active orders and cannot be deleted.");
+
             ThrowIfFailed(await _userManager.DeleteAsync(user));
         }
 

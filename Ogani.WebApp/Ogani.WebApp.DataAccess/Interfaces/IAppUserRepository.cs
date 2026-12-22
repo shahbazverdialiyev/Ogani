@@ -9,5 +9,7 @@ namespace Ogani.WebApp.DataAccess.Interfaces
         Task<Dictionary<string, List<string>>> GetRolesAsync(IEnumerable<string> userIds);
 
         Task<int> CountUsersInRoleAsync(string roleName);
+
+        Task<bool> HasActiveOrdersAsync(string userId);
     }
 }

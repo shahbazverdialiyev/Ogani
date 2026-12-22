@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Ogani.WebApp.DataAccess.Contexts;
 using Ogani.WebApp.DataAccess.Interfaces;
+using Ogani.WebApp.Entities.Enums;
 using Ogani.WebApp.Entities.Identity;
 using System;
 using System.Collections.Generic;
@@ -84,7 +85,14 @@ namespace Ogani.WebApp.DataAccess.Concretes.EFCore
                          ur => ur.RoleId,
                          r => r.Id,
                          (ur, r) => ur)
-        .CountAsync();
+                        .CountAsync();
+        }
+
+        public async Task<bool> HasActiveOrdersAsync(string userId)
+        {
+            return await _context.Orders.AnyAsync(o => o.UserId == userId &&
+                                                       o.OrderStatus != OrderStatus.Delivered &&
+                                                       o.OrderStatus != OrderStatus.Cancelled);
         }
     }
 }
