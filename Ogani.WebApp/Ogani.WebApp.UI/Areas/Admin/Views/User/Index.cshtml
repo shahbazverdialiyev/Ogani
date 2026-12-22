@@ -74,9 +74,13 @@
             @foreach (var user in Model.Items)
             {
                 <tr>
-                    <td>@user.UserName</td>
                     <td>
-                        @user.Email
+                        <a asp-action="Details" asp-route-id="@user.Id" class="text-dark hover-link text-decoration-none">@user.UserName</a>
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@user.Id" class="text-dark hover-link text-decoration-none">
+                            @user.Email
+                        </a>
                         @if (user.EmailConfirmed)
                         {
                             <span class="badge badge-success">Verified</span>

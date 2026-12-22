@@ -100,7 +100,10 @@
         </div>
 
         <div class="card-footer d-flex justify-content-between">
-            <a asp-action="EditRoles" asp-route-id="@Model.Id" class="btn btn-warning">Edit roles</a>
+            <div>
+                <a asp-action="EditRoles" asp-route-id="@Model.Id" class="btn btn-warning">Edit roles</a>
+                <a asp-controller="Orders" asp-action="Index" asp-route-userId="@Model.Id" class="btn btn-primary">View orders</a>
+            </div>
 
             @if (Model.Id != currentUserId)
             {
