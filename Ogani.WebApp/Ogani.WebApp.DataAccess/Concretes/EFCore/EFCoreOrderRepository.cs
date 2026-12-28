@@ -22,6 +22,9 @@ namespace Ogani.WebApp.DataAccess.Concretes.EFCore
         public async Task AddAsync(Order order)
             => await _context.Orders.AddAsync(order);
 
+        public async Task<Order?> GetOrderByIdAsync(int id)
+            => await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+
         public IQueryable<Order> GetUserOrdersQuery(string userId)
             => _context.Orders.Where(o => o.UserId == userId).AsNoTracking();
     }
