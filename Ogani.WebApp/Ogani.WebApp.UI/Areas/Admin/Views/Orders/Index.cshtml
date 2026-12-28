@@ -27,6 +27,7 @@
                     <th>Items</th>
                     <th>Status</th>
                     <th>Total</th>
+                    <th style="width:80px"></th>
                 </tr>
             </thead>
             <tbody>
@@ -38,6 +39,9 @@
                         <td>@item.ItemCount</td>
                         <td><partial name="_OrderStatusBadge" model="item.OrderStatus" /></td>
                         <td>$@item.TotalAmount.ToString("F2")</td>
+                        <td>
+                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">View</a>
+                        </td>
                     </tr>
                 }
             </tbody>

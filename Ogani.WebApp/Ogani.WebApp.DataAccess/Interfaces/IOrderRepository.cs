@@ -10,6 +10,7 @@ namespace Ogani.WebApp.DataAccess.Interfaces
     public interface IOrderRepository
     {
         Task AddAsync(Order order);
+        Task<Order?> GetOrderByIdAsync(int id);
         IQueryable<Order> GetUserOrdersQuery(string userId);
     }
 }

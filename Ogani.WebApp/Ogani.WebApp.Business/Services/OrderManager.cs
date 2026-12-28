@@ -2,14 +2,12 @@
 using Microsoft.EntityFrameworkCore;
 using Ogani.WebApp.Business.Exceptions;
 using Ogani.WebApp.Business.Services.Interfaces;
+using Ogani.WebApp.Business.Utilities;
 using Ogani.WebApp.DataAccess.UnitOfWork;
 using Ogani.WebApp.DTOs.Client.OrderDTO;
+using Ogani.WebApp.DTOs.OrderDTO;
 using Ogani.WebApp.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Ogani.WebApp.Entities.Enums;
 
 namespace Ogani.WebApp.Business.Services
 {
@@ -24,6 +22,30 @@ namespace Ogani.WebApp.Business.Services
             _uow = uow;
             _basketService = basketService;
             _validator = validator;
+        }
+
+        public async Task<OrderDetailReadDTO> GetDetailAsync(int id)
+        {
+            var order = await _uow.OrderRepository.GetOrderByIdAsync(id)
+                ?? throw new NotFoundException(nameof(Order), id);
+
+            return new OrderDetailReadDTO
+            {
+                UserId = order.UserId,
+                Order = await GetOrderDetailsAsync(order.UserId, id),
+                NextStatuses = OrderStatusTransitions.GetNext(order.OrderStatus),
+            };
+        }
+        public async Task UpdateStatusAsync(int id, OrderStatus newStatus)
+        {
+            var order = await _uow.OrderRepository.GetOrderByIdAsync(id)
+                ?? throw new NotFoundException(nameof(Order), id);
+
+            if (!OrderStatusTransitions.CanChange(order.OrderStatus, newStatus))
+                throw new BusinessException($"Cannot change order status from {order.OrderStatus} to {newStatus}.");
+
+            order.OrderStatus = newStatus;
+            await _uow.SaveChangesAsync();
         }
 
         public async Task<IReadOnlyCollection<OrderListItemDTO>> GetUserOrdersAsync(string userId)
